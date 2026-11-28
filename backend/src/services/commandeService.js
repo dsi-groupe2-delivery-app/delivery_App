@@ -126,6 +126,24 @@ async function lireCommande(clientId, numero) {
   return vueCommande(commande);
 }
 
+// ---------- US22 : état des commandes ----------
+
+// Commandes visibles par le client : payées et au-delà (pas celles dont le paiement n'a pas abouti).
+const STATUTS_VISIBLES = ["payee", "en_preparation", "prete", "en_livraison", "livree"];
+
+// GET /api/commandes : résumé des commandes du client connecté, les plus récentes d'abord.
+async function listerCommandes(clientId) {
+  const commandes = await repo.listeDuClient(clientId, STATUTS_VISIBLES);
+  return commandes.map((c) => ({
+    numero: c.numero,
+    statut: c.statut,
+    libelleStatut: LIBELLES_STATUT[c.statut],
+    creeeLe: c.createdAt,
+    total: c.totalMillimes / 1000,
+    nombreArticles: c.lignes.reduce((n, l) => n + l.quantite, 0),
+  }));
+}
+
 // ---------- US15 : payer en ligne ----------
 
 async function commandeAPayer(clientId, numero) {
@@ -173,4 +191,4 @@ async function annuler(clientId, numero) {
   return vueCommande(annulee);
 }
 
-module.exports = { validerPanier, lireCommande, payer, annuler, vueCommande, jourTunis };
+module.exports = { validerPanier, lireCommande, listerCommandes, payer, annuler, vueCommande, jourTunis };

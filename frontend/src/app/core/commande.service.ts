@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { CartService } from './cart.service';
-import { Commande, DonneesPaiement, MoyenPaiement } from './commande.models';
+import { Commande, DonneesPaiement, MoyenPaiement, ResumeCommande } from './commande.models';
 
 const API = `${environment.apiUrl}/api/commandes`;
 
@@ -21,6 +21,11 @@ export class CommandeService {
     const commande = await firstValueFrom(this.http.post<Commande>(API, { cle }));
     await this.cart.charger(); // le serveur a vidé le panier : l'en-tête repasse à 0
     return commande;
+  }
+
+  /** US22 : les commandes du client connecté, les plus récentes d'abord. */
+  mesCommandes(): Promise<ResumeCommande[]> {
+    return firstValueFrom(this.http.get<ResumeCommande[]>(API));
   }
 
   lire(numero: string): Promise<Commande> {

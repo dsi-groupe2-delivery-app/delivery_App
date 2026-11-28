@@ -1,0 +1,13 @@
+/* US22 : frise de suivi (couleurs du thème : styles.css). */
+.suivi { display: flex; margin: 0.75rem 0; padding: 0; list-style: none; }
+.suivi li { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; color: var(--muted); font-size: 0.82rem; text-align: center; }
+
+/* Trait entre deux étapes, vert quand l'étape est atteinte */
+.suivi li:not(:first-child)::before { content: ''; position: absolute; top: 0.7rem; right: 50%; width: 100%; height: 3px; background: var(--border); }
+.suivi li.faite:not(:first-child)::before { background: var(--success); }
+
+.point { position: relative; z-index: 1; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid var(--border); border-radius: 50%; background: var(--surface); font-size: 0.8rem; font-weight: 700; }
+.faite .point { border-color: var(--success); background: var(--success); color: #fff; }
+.actuelle .libelle { color: var(--text); font-weight: 700; }
+
+@media (max-width: 520px) { .suivi li { font-size: 0.68rem; } }

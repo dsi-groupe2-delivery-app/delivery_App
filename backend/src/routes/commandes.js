@@ -10,6 +10,7 @@ const router = express.Router();
 
 router.use(requireAuth, requireRole("client"));
 
+router.get("/", ctrl.lister); // US22
 router.get("/moyens-paiement", ctrl.moyens);
 router.post("/", validationRules, valider, ctrl.valider); // US14
 router.get("/:numero", ctrl.lire);
