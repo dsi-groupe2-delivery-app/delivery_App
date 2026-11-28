@@ -1,0 +1,73 @@
+<section class="livreur">
+  <div class="entete">
+    <div>
+      <h1>Mes livraisons</h1>
+      <p class="sous-titre">Bonjour {{ auth.user()?.prenom }}, voici les commandes qui vous sont affectées.</p>
+    </div>
+    <button type="button" class="btn-clair" [disabled]="chargement()" (click)="charger()">↻ Actualiser</button>
+  </div>
+
+  @if (erreur()) {
+    <p class="alert alert-error" role="alert">{{ erreur() }}</p>
+  }
+
+  @if (chargement()) {
+    <p class="etat">Chargement de vos livraisons…</p>
+  } @else if (!livraisons().aLivrer.length && !livraisons().livrees.length) {
+    <p class="etat">Aucune livraison pour le moment.</p>
+  } @else {
+    <!-- À livrer : toutes les informations utiles à la livraison -->
+    <h2 class="groupe">À livrer <span class="compteur">{{ livraisons().aLivrer.length }}</span></h2>
+    @if (livraisons().aLivrer.length) {
+      <div class="cartes">
+        @for (c of livraisons().aLivrer; track c.numero) {
+          <article class="carte">
+            <header>
+              <strong>Commande {{ c.numero }}</strong>
+              <span class="statut">En livraison</span>
+            </header>
+            <p>Client : <strong>{{ c.client }}</strong> – <a [href]="'tel:' + c.telephone">{{ c.telephone }}</a></p>
+            <p>Adresse : {{ c.adresse }}</p>
+            @if (c.instructions) {
+              <p class="instructions">Instructions : {{ c.instructions }}</p>
+            }
+            <p>Total : <strong>{{ c.total | tnd }}</strong> (payé en ligne)</p>
+            <p class="consigne">Remettre la commande avec sa facture (QR code).</p>
+
+            <button type="button" class="lien" (click)="basculerDetail(c.numero)">
+              {{ detailOuvert() === c.numero ? 'Masquer le détail' : 'Voir le détail' }}
+            </button>
+            @if (detailOuvert() === c.numero) {
+              <ul class="articles">
+                @for (ligne of c.lignes; track $index) {
+                  <li>
+                    {{ ligne.quantite }} × {{ ligne.nom }}
+                    @for (choix of ligne.choix; track $index) {
+                      <small>{{ choix }}</small>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="etat">Aucune commande à livrer.</p>
+    }
+
+    <!-- Livrées : l'essentiel seulement, les 20 dernières -->
+    @if (livraisons().livrees.length) {
+      <h2 class="groupe">Livrées <span class="compteur compteur-vert">{{ livraisons().livrees.length }}</span></h2>
+      <ul class="livrees">
+        @for (c of livraisons().livrees; track c.numero) {
+          <li>
+            <strong>{{ c.numero }}</strong>
+            <span>{{ c.client }} – {{ c.adresse }}</span>
+            <span class="montant">{{ c.total | tnd }}</span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>

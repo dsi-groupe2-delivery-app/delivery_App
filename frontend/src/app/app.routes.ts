@@ -13,6 +13,7 @@ import { panierNonVideGuard } from './core/panier.guard';
 import { Recapitulatif } from './pages/recapitulatif/recapitulatif';
 import { Paiement } from './pages/paiement/paiement';
 import { PaiementConfirmation } from './pages/paiement-confirmation/paiement-confirmation';
+import { EspaceLivreur } from './pages/livreur/livreur';
 // Chaque story ajoute ses routes ici. Exemple pour une page réservée au livreur (US05) :
 //   { path: 'livreur', component: ..., canActivate: [authGuard, roleGuard('livreur')] }
 export const routes: Routes = [
@@ -45,6 +46,8 @@ export const routes: Routes = [
     canActivate: [authGuard, roleGuard('client')],
     title: 'Paiement accepté',
   },
+  // US26 (et US05) : espace du livreur connecté ; la connexion y redirige déjà.
+  { path: 'livreur', component: EspaceLivreur, canActivate: [authGuard, roleGuard('livreur')], title: 'Mes livraisons' },
   { path: '**', redirectTo: '' },
 
 ];

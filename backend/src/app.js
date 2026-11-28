@@ -77,6 +77,8 @@ app.use("/api/panier", cartRoutes);
 app.use("/api/adresses", adresseRoutes);
 // Commandes du client : validation du panier (US14) et paiement (US15)
 app.use("/api/commandes", require("./routes/commandes"));
+// Espace du livreur : ses commandes affectées (US26)
+app.use("/api/livreur", require("./routes/livreurApi"));
 // Erreurs non gérées : réponse générique, sans détail technique pour le client.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {

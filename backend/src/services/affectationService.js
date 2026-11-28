@@ -2,7 +2,7 @@
 const repo = require("../repositories/affectationRepository");
 const commandeAgentRepo = require("../repositories/commandeAgentRepository");
 const commandeRepo = require("../repositories/commandeRepository");
-const { formaterDate, nomClient, adresseEnUneLigne } = require("./commandeAgentService");
+const { formaterDate, nomClient, adresseEnUneLigne } = require("../utils/formatCommande");
 const { LIBELLES_STATUT } = require("../models/Commande");
 const { ErreurMetier } = require("../utils/erreurs");
 
