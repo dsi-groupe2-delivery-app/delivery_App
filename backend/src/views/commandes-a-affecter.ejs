@@ -1,0 +1,74 @@
+<%- include("partials/haut", { titre: "Livraisons" }) %>
+<link rel="stylesheet" href="/static/commandes.css">
+<link rel="stylesheet" href="/static/affectations.css">
+
+<div class="page-commandes">
+  <div class="pc-entete">
+    <div class="pc-titre-bloc">
+      <span class="pc-icone" aria-hidden="true">&#x1F6F5;</span>
+      <div>
+        <h1>Livraisons</h1>
+        <p class="pc-sous-titre">Marquez les commandes prêtes, puis affectez-les à un livreur.</p>
+      </div>
+    </div>
+    <a href="/admin/commandes" class="pc-bouton pc-secondaire">← Commandes payées</a>
+  </div>
+
+  <% if (message) { %><p class="pc-message" role="status"><%= message %></p><% } %>
+  <% if (erreur) { %><p class="pc-erreur" role="alert"><%= erreur %></p><% } %>
+
+  <div class="pc-carte">
+    <h2 class="pa-titre">En préparation <span class="pa-compteur"><%= enPreparation.length %></span></h2>
+    <% if (enPreparation.length === 0) { %>
+      <p class="pc-vide">Aucune commande en préparation.</p>
+    <% } else { %>
+      <div class="pc-tableau-conteneur">
+        <table class="pc-tableau">
+          <thead><tr><th>Numéro</th><th>Date</th><th>Client</th><th>Total</th><th>Action</th></tr></thead>
+          <tbody>
+            <% enPreparation.forEach((commande) => { %>
+              <tr>
+                <td class="pc-numero"><%= commande.numero %></td>
+                <td><%= commande.date %></td>
+                <td><%= commande.client %></td>
+                <td class="pc-prix"><%= millimesVersTnd(commande.totalMillimes) %> TND</td>
+                <td>
+                  <form method="POST" action="/admin/commandes/<%= commande.numero %>/prete">
+                    <button type="submit" class="pc-bouton pc-petit pc-secondaire">Marquer prête</button>
+                  </form>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="pc-carte">
+    <h2 class="pa-titre">Prêtes à affecter <span class="pa-compteur pa-compteur-vert"><%= pretes.length %></span></h2>
+    <% if (pretes.length === 0) { %>
+      <p class="pc-vide">Aucune commande prête à affecter.</p>
+    <% } else { %>
+      <div class="pc-tableau-conteneur">
+        <table class="pc-tableau">
+          <thead><tr><th>Numéro</th><th>Date</th><th>Client</th><th>Adresse</th><th>Total</th><th>Action</th></tr></thead>
+          <tbody>
+            <% pretes.forEach((commande) => { %>
+              <tr>
+                <td class="pc-numero"><%= commande.numero %></td>
+                <td><%= commande.date %></td>
+                <td><%= commande.client %></td>
+                <td><%= commande.adresse %></td>
+                <td class="pc-prix"><%= millimesVersTnd(commande.totalMillimes) %> TND</td>
+                <td><a href="/admin/commandes/<%= commande.numero %>/affecter" class="pc-bouton pc-petit">Affecter</a></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include("partials/bas") %>

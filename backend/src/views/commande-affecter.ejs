@@ -1,0 +1,63 @@
+<%- include("partials/haut", { titre: "Affecter " + commande.numero }) %>
+<link rel="stylesheet" href="/static/commandes.css">
+<link rel="stylesheet" href="/static/affectations.css">
+
+<div class="page-commandes">
+  <div class="pc-entete">
+    <div class="pc-titre-bloc">
+      <span class="pc-icone" aria-hidden="true">&#x1F6F5;</span>
+      <div>
+        <h1>Affecter la commande <%= commande.numero %></h1>
+        <p class="pc-sous-titre">Choisissez le livreur qui prendra en charge cette commande.</p>
+      </div>
+    </div>
+    <span class="pc-statut pc-statut-<%= commande.statut %>"><%= commande.libelleStatut %></span>
+  </div>
+
+  <% if (erreur) { %><p class="pc-erreur" role="alert"><%= erreur %></p><% } %>
+
+  <div class="pc-colonnes">
+    <!-- Résumé de la commande -->
+    <div class="pc-carte pc-bloc">
+      <h2>Commande prête</h2>
+      <dl class="pa-fiche">
+        <dt>Client</dt><dd><%= commande.client %></dd>
+        <dt>Adresse</dt><dd><%= commande.adresse %></dd>
+        <dt>Passée le</dt><dd><%= commande.date %></dd>
+        <dt>Total</dt><dd class="pc-prix"><%= millimesVersTnd(commande.totalMillimes) %> TND</dd>
+      </dl>
+      <a href="/admin/commandes/<%= commande.numero %>" class="pa-lien">Voir le détail de la commande →</a>
+    </div>
+
+    <!-- Choix du livreur : un bouton radio par livreur actif -->
+    <div class="pc-carte pc-bloc">
+      <h2>Livreur *</h2>
+      <% if (livreurs.length === 0) { %>
+        <p class="pc-vide">Aucun livreur actif : acceptez d'abord une demande de livreur.</p>
+      <% } else { %>
+        <form method="POST" action="/admin/commandes/<%= commande.numero %>/affecter">
+          <div class="pa-livreurs">
+            <% livreurs.forEach((livreur) => { %>
+              <label class="pa-livreur">
+                <input type="radio" name="livreurId" value="<%= livreur.id %>" <%= livreur.id === choisi ? "checked" : "" %>>
+                <span class="pa-identite">
+                  <strong><%= livreur.nom %></strong>
+                  <small>Tél. <%= livreur.telephone %></small>
+                </span>
+                <span class="pa-charge <%= livreur.enCours > 0 ? 'pa-charge-occupe' : '' %>">
+                  <%= livreur.enCours %> livraison<%= livreur.enCours > 1 ? "s" : "" %> en cours
+                </span>
+              </label>
+            <% }) %>
+          </div>
+          <div class="pa-actions">
+            <a href="/admin/commandes/a-affecter" class="pc-bouton pc-secondaire">Annuler</a>
+            <button type="submit" class="pc-bouton">Affecter</button>
+          </div>
+        </form>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include("partials/bas") %>
