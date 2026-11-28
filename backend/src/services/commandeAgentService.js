@@ -5,17 +5,10 @@ const repo = require("../repositories/commandeAgentRepository");
 const commandeRepo = require("../repositories/commandeRepository");
 const { LIBELLES_STATUT } = require("../models/Commande");
 const { ErreurMetier } = require("../utils/erreurs");
+const { formaterDate, nomClient, adresseEnUneLigne } = require("../utils/formatCommande");
 
 // Tris proposés : valeur de ?tri= -> sens du tri sur la date.
 const TRIS = { recent: -1, ancien: 1 };
-
-// "26/11/2026 19:30" dans le fuseau de Tunis.
-const formaterDate = (date) =>
-  new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Tunis" }).format(date);
-
-const nomClient = (client) => (client ? `${client.prenom} ${client.nom}` : "Client supprimé");
-
-const adresseEnUneLigne = (a) => [a.rue, a.complement, `${a.codePostal} ${a.ville}`].filter(Boolean).join(", ");
 
 // Liste des commandes payées. Un tri inconnu est remplacé par « plus récentes d'abord ».
 async function listerPayees(tri) {
@@ -93,4 +86,4 @@ async function validerCommande(numero) {
   return validee;
 }
 
-module.exports = { listerPayees, detailCommande, validerCommande, formaterDate, nomClient, adresseEnUneLigne };
+module.exports = { listerPayees, detailCommande, validerCommande };

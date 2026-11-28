@@ -1,0 +1,33 @@
+/* US26 : espace livreur (couleurs du thème : styles.css). */
+.livreur { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+.entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.entete h1 { margin: 0; }
+.sous-titre { margin: 0.3rem 0 0; color: var(--muted); }
+.etat { padding: 1.5rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); color: var(--muted); text-align: center; }
+
+.groupe { display: flex; align-items: center; gap: 0.5rem; margin: 1.5rem 0 0.75rem; font-size: 1.15rem; }
+.compteur { padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 0.85rem; }
+.compteur-vert { background: var(--success-bg); color: var(--success); }
+
+/* Commandes à livrer : une carte par commande */
+.cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 1rem; }
+.carte { padding: 1.25rem; border-top: 4px solid var(--primary); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.carte header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }
+.carte p { margin: 0.35rem 0; }
+.carte a { color: var(--primary); font-weight: 600; text-decoration: none; }
+.statut { padding: 0.2rem 0.7rem; border-radius: 999px; background: #fff4e0; color: #8a5200; font-size: 0.82rem; font-weight: 600; }
+.instructions { color: var(--muted); font-style: italic; }
+.consigne { color: var(--muted); font-size: 0.88rem; }
+.lien { margin-top: 0.5rem; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
+.articles { margin: 0.5rem 0 0; padding-left: 1.1rem; }
+.articles small { display: block; color: var(--muted); }
+
+/* Commandes livrées : une ligne par commande */
+.livrees { margin: 0; padding: 0; list-style: none; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.livrees li { display: flex; gap: 1rem; flex-wrap: wrap; padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border); }
+.livrees li:last-child { border-bottom: 0; }
+.livrees .montant { margin-left: auto; font-weight: 600; }
+
+.btn-clair { padding: 0.6rem 1.1rem; border: 1px solid var(--primary); border-radius: 10px; background: var(--surface); color: var(--primary); font: inherit; font-weight: 600; cursor: pointer; }
+.btn-clair:hover { background: var(--primary-soft); }
+.btn-clair:disabled { opacity: 0.6; cursor: wait; }
