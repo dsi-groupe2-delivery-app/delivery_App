@@ -93,4 +93,4 @@ async function validerCommande(numero) {
   return validee;
 }
 
-module.exports = { listerPayees, detailCommande, validerCommande };
+module.exports = { listerPayees, detailCommande, validerCommande, formaterDate, nomClient, adresseEnUneLigne };

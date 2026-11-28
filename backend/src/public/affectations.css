@@ -1,0 +1,63 @@
+/* US19 : pages Livraisons (complète commandes.css : mêmes couleurs, mêmes cartes). */
+
+/* Titre de section avec un compteur en pastille */
+.page-commandes .pa-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 17px;
+  border-bottom: 1px solid var(--bordure);
+}
+.page-commandes .pa-compteur {
+  min-width: 24px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--orange-clair);
+  color: var(--orange);
+  font-size: 13px;
+  text-align: center;
+}
+.page-commandes .pa-compteur-vert { background: var(--vert-clair); color: var(--vert); }
+
+/* Fiche de la commande : libellé à gauche, valeur à droite */
+.page-commandes .pa-fiche { display: grid; grid-template-columns: 90px 1fr; gap: 10px 12px; margin: 0 0 16px; }
+.page-commandes .pa-fiche dt { color: var(--gris); font-size: 13px; }
+.page-commandes .pa-fiche dd { margin: 0; font-weight: bold; }
+.page-commandes .pa-lien { color: var(--rouge); font-weight: bold; text-decoration: none; }
+.page-commandes .pa-lien:hover { text-decoration: underline; }
+
+/* Choix du livreur : cartes cliquables (comme les adresses de US13) */
+.page-commandes .pa-livreurs { display: grid; gap: 10px; }
+.page-commandes .pa-livreur {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.page-commandes .pa-livreur:hover { border-color: var(--rouge); }
+.page-commandes .pa-livreur:has(input:checked) { border-color: var(--rouge); background: var(--rouge-clair); }
+.page-commandes .pa-livreur input { width: 18px; height: 18px; margin: 0; accent-color: var(--rouge); }
+.page-commandes .pa-identite { display: flex; flex-direction: column; }
+.page-commandes .pa-livreur small { color: var(--gris); }
+
+/* Nombre de livraisons en cours du livreur, à droite de sa carte */
+.page-commandes .pa-livreur .pa-charge {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--vert-clair);
+  color: var(--vert);
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.page-commandes .pa-livreur .pa-charge-occupe { background: var(--orange-clair); color: var(--orange); }
+
+/* Boutons Annuler et Affecter côte à côte */
+.page-commandes .pa-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }

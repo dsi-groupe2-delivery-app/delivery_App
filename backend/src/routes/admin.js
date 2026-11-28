@@ -79,6 +79,7 @@ router.use("/equipe-livreurs", require("./adminLivreurs"));
 router.get("/produits", catalogue.listeProduits);
 router.get("/produits/:id/edit", catalogue.afficherFormulaireModification);
 router.put("/produits/:id", catalogue.enregistrerModificationProduit);
+router.use("/commandes", require("./adminAffectations")); // US19 (avant US16/US17)
 router.use("/commandes", require("./adminCommandes"));
 // POST /admin/logout : déconnexion puis retour à la page de connexion
 router.post("/logout", (req, res, next) => {

@@ -78,6 +78,9 @@ const commandeSchema = new mongoose.Schema(
     historique: [{ _id: false, statut: { type: String, enum: STATUTS }, date: { type: Date, default: Date.now } }],
     transactions: [transactionSchema],
     payeeLe: { type: Date, default: null },
+    // US19 : livreur à qui l'agent a affecté la commande (null tant qu'elle n'est pas affectée).
+    livreur: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
+    affecteeLe: { type: Date, default: null },
   },
   { timestamps: true }
 );
@@ -90,6 +93,8 @@ commandeSchema.index({ client: 1, cle: 1 }, { unique: true }); // anti double cl
 commandeSchema.index({ client: 1, createdAt: -1 }); // commandes d'un client, plus récentes d'abord
 commandeSchema.index({ statut: 1, createdAt: 1 }); // listes de l'agent par statut
 commandeSchema.index({ createdAt: -1 });
+// US26 : commandes d'un livreur, plus récentes d'abord.
+commandeSchema.index({ livreur: 1, createdAt: -1 });
 module.exports = mongoose.models.Commande || mongoose.model("Commande", commandeSchema);
 module.exports.STATUTS = STATUTS;
 module.exports.LIBELLES_STATUT = LIBELLES_STATUT;
