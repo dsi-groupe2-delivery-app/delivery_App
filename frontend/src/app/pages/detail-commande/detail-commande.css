@@ -1,0 +1,8 @@
+/* US22 : mise en page du détail (le reste vient de shared/commande.css). */
+.page-commande { padding: 2rem 1rem; }
+.lien { display: inline-block; margin-bottom: 1rem; }
+.entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.entete h1 { margin: 0 0 0.3rem; }
+.entete .sous-titre { margin: 0; }
+.pastille { padding: 0.35rem 0.9rem; font-size: 0.9rem; }
+.suivi { margin-bottom: 1rem; }

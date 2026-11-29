@@ -1,0 +1,8 @@
+<ol class="suivi">
+  @for (etape of etapes; track etape.statut; let i = $index) {
+    <li [class.faite]="i <= rang()" [class.actuelle]="i === rang()">
+      <span class="point" aria-hidden="true">{{ i <= rang() ? '✓' : '' }}</span>
+      <span class="libelle">{{ etape.libelle }}</span>
+    </li>
+  }
+</ol>

@@ -1,0 +1,58 @@
+<section class="page-commande">
+  <a routerLink="/mes-commandes" class="lien">← Mes commandes</a>
+
+  @if (erreur()) {
+    <p class="alert alert-error" role="alert">{{ erreur() }}</p>
+  } @else if (commande(); as c) {
+    <header class="entete">
+      <div>
+        <h1>Commande {{ c.numero }}</h1>
+        <p class="sous-titre">Passée le {{ c.creeeLe | date: 'dd/MM/yyyy à HH:mm' }}</p>
+      </div>
+      <span class="pastille" [class.payee]="c.statut === 'livree'">{{ c.libelleStatut }}</span>
+    </header>
+
+    <div class="bloc suivi">
+      <h2>Suivi de la commande</h2>
+      <app-suivi-commande [statut]="c.statut" />
+    </div>
+
+    <div class="grille">
+      <div class="bloc">
+        <h2>Articles</h2>
+        <table class="articles">
+          <thead>
+            <tr><th>Article</th><th class="nb">Qté</th><th class="nb">Total</th></tr>
+          </thead>
+          <tbody>
+            @for (l of c.lignes; track $index) {
+              <tr>
+                <td>
+                  {{ l.nom }}
+                  @for (ch of l.choix; track ch.libelle) {
+                    <span class="detail">{{ ch.libelle }} : {{ ch.options.join(', ') }}</span>
+                  }
+                </td>
+                <td class="nb">{{ l.quantite }}</td>
+                <td class="nb">{{ l.totalLigne | tnd }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="total"><span>Total payé</span><span>{{ c.total | tnd }}</span></p>
+      </div>
+
+      <div class="bloc adresse">
+        <h2>Livraison</h2>
+        @if (c.adresse.libelle) {
+          <p><strong>{{ c.adresse.libelle }}</strong></p>
+        }
+        <p>{{ c.adresse.rue }}@if (c.adresse.complement) {, {{ c.adresse.complement }}}</p>
+        <p>{{ c.adresse.codePostal }} {{ c.adresse.ville }}</p>
+        <p>Tél. {{ c.adresse.telephone }}</p>
+      </div>
+    </div>
+  } @else {
+    <p class="etat">Chargement…</p>
+  }
+</section>

@@ -9,6 +9,11 @@ exports.valider = gerer(async (req, res) => {
   res.status(creee ? 201 : 200).json(commande);
 });
 
+// GET /api/commandes : les commandes du client connecté et leur statut (US22).
+exports.lister = gerer(async (req, res) => {
+  res.json(await commandes.listerCommandes(req.user._id));
+});
+
 exports.lire = gerer(async (req, res) => {
   res.json(await commandes.lireCommande(req.user._id, req.params.numero));
 });

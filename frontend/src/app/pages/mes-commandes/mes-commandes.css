@@ -1,0 +1,17 @@
+/* US22 : page Mes commandes (couleurs du thème : styles.css). */
+.mes-commandes { max-width: 960px; margin: 0 auto; padding: 2rem 1rem; }
+.entete { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.entete h1 { margin: 0; }
+.sous-titre { margin: 0.3rem 0 0; color: var(--muted); }
+.etat { padding: 1.5rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); color: var(--muted); text-align: center; }
+.etat a { color: var(--primary); font-weight: 600; }
+
+.carte { margin-bottom: 1rem; padding: 1.25rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.carte header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.date { color: var(--muted); }
+.montant { margin-left: auto; font-weight: 700; color: var(--primary); }
+.actions { display: flex; justify-content: flex-end; }
+
+.btn-clair { display: inline-block; padding: 0.55rem 1.1rem; border: 1px solid var(--primary); border-radius: 10px; background: var(--surface); color: var(--primary); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+.btn-clair:hover { background: var(--primary-soft); }
+.btn-clair:disabled { opacity: 0.6; cursor: wait; }

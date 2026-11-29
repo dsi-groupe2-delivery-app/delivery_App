@@ -52,6 +52,16 @@ export interface Commande {
   transactions: Transaction[];
 }
 
+/** US22 : une commande dans la liste « Mes commandes ». */
+export interface ResumeCommande {
+  numero: string;
+  statut: StatutCommande;
+  libelleStatut: string;
+  creeeLe: string;
+  total: number;
+  nombreArticles: number;
+}
+
 export interface MoyenPaiement {
   code: string;
   libelle: string;
