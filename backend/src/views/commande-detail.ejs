@@ -85,6 +85,11 @@
     <% } else { %>
       <p class="pc-info">Cette commande n'est plus à valider (statut : <%= commande.libelleStatut %>).</p>
     <% } %>
+    <% if (commande.statut !== "en_attente_paiement" && commande.statut !== "annulee") { %>
+      <p class="pc-actions">
+        <a href="/admin/commandes/<%= commande.numero %>/facture" class="pc-bouton">Imprimer la facture</a>
+      </p>
+    <% } %>
   </div>
 </div>
 

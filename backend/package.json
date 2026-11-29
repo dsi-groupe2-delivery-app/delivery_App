@@ -27,7 +27,8 @@
     "method-override": "^3.0.0",
     "mongoose": "^9.12.1",
     "multer": "^2.5.0",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.1",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "mongodb-memory-server": "^11.3.0"

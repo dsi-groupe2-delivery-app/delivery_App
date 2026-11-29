@@ -8,6 +8,7 @@ const router = express.Router();
 
 router.get("/", ctrl.liste);
 router.get("/:numero", ctrl.detail);
+router.get("/:numero/facture", ctrl.facture);
 router.post("/:numero/validation", ctrl.valider); // US17
 
 module.exports = router;

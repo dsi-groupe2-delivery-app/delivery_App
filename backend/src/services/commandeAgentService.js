@@ -1,6 +1,8 @@
 // US16 : l'agent consulte les commandes payées et leur détail.
 // US17 : l'agent valide une commande payée pour lancer sa préparation.
 // Ce service prépare les données affichées par les pages EJS (montants en millimes, dates lisibles).
+const crypto = require("crypto");
+const QRCode = require("qrcode");
 const repo = require("../repositories/commandeAgentRepository");
 const commandeRepo = require("../repositories/commandeRepository");
 const { LIBELLES_STATUT } = require("../models/Commande");
@@ -36,6 +38,8 @@ async function detailCommande(numero) {
     libelleStatut: LIBELLES_STATUT[c.statut] || c.statut,
     date: formaterDate(c.createdAt),
     payeeLe: c.payeeLe ? formaterDate(c.payeeLe) : null,
+    codeQr: c.codeQr || null,
+    factureLe: c.factureLe ? formaterDate(c.factureLe) : null,
     client: {
       nom: nomClient(c.client),
       email: c.client ? c.client.email : "",
@@ -86,4 +90,26 @@ async function validerCommande(numero) {
   return validee;
 }
 
-module.exports = { listerPayees, detailCommande, validerCommande };
+const RESTAURANT = { nom: "Food Corner", adresse: "Tunis, Tunisie" };
+const NON_FACTURABLES = ["en_attente_paiement", "annulee"];
+
+function lienScan(codeQr) {
+  const front = (process.env.FRONT_URL || "http://localhost:4200").replace(/\/+$/, "");
+  return `${front}/scan/${codeQr}`;
+}
+
+async function factureCommande(numero) {
+  const c = await repo.parNumero(numero);
+  if (!c) throw new ErreurMetier(404, "Commande introuvable");
+  if (NON_FACTURABLES.includes(c.statut)) {
+    const libelle = LIBELLES_STATUT[c.statut] || c.statut;
+    throw new ErreurMetier(409, `La facture n'est disponible que pour une commande payée (statut actuel : ${libelle})`);
+  }
+  if (!c.codeQr) await repo.ajouterCodeQr(c._id, crypto.randomUUID());
+
+  const commande = await detailCommande(numero);
+  const lien = lienScan(commande.codeQr);
+  return { ...commande, restaurant: RESTAURANT, lien, qrImage: await QRCode.toDataURL(lien) };
+}
+
+module.exports = { listerPayees, detailCommande, validerCommande, factureCommande, NON_FACTURABLES };

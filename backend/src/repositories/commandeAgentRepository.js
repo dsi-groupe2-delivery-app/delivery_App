@@ -10,4 +10,7 @@ const payees = (ordre) =>
 const parNumero = (numero) =>
   Commande.findOne({ numero: String(numero) }).populate("client", "nom prenom email telephone").lean();
 
-module.exports = { payees, parNumero };
+const ajouterCodeQr = (id, codeQr) =>
+  Commande.updateOne({ _id: id, codeQr: null }, { $set: { codeQr, factureLe: new Date() } });
+
+module.exports = { payees, parNumero, ajouterCodeQr };
