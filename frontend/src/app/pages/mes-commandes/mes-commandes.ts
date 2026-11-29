@@ -7,7 +7,7 @@ import { messageErreur } from '../../core/erreurs';
 import { SuiviCommande } from '../../shared/suivi-commande';
 import { Tnd } from '../../shared/tnd';
 
-/** US22 : le client suit l'état de ses commandes en cours (l'onglet « Historique » viendra avec US28). */
+/** US22 : le client suit l'état de ses commandes en cours. US28 : onglet « Historique » (commandes livrées). */
 @Component({
   selector: 'app-mes-commandes',
   imports: [DatePipe, RouterLink, SuiviCommande, Tnd],
@@ -22,6 +22,8 @@ export class MesCommandes implements OnInit {
   protected readonly erreur = signal('');
   /** En cours : toutes sauf les livrées, qui iront dans l'historique (US28). */
   protected readonly enCours = computed(() => this.commandes().filter((c) => c.statut !== 'livree'));
+  protected readonly historique = computed(() => this.commandes().filter((c) => c.statut === 'livree'));
+  protected readonly onglet = signal<'en-cours' | 'historique'>('en-cours');
 
   ngOnInit() {
     void this.charger();

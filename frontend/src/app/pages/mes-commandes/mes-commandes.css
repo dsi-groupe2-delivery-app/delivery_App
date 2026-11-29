@@ -6,6 +6,11 @@
 .etat { padding: 1.5rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); color: var(--muted); text-align: center; }
 .etat a { color: var(--primary); font-weight: 600; }
 
+.onglets { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--primary-soft); }
+.onglets button { padding: 0.6rem 1.1rem; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--muted); font: inherit; font-weight: 600; cursor: pointer; }
+.onglets button.actif { border-bottom-color: var(--primary); color: var(--primary); }
+.statut { padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 0.85rem; font-weight: 600; }
+
 .carte { margin-bottom: 1rem; padding: 1.25rem; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .carte header { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .date { color: var(--muted); }

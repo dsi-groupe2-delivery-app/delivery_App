@@ -2,9 +2,18 @@
   <div class="entete">
     <div>
       <h1>Mes commandes</h1>
-      <p class="sous-titre">Suivez l'avancement de vos commandes en cours.</p>
+      <p class="sous-titre">Suivez vos commandes en cours et retrouvez vos commandes passées.</p>
     </div>
     <button type="button" class="btn-clair" [disabled]="chargement()" (click)="charger()">↻ Actualiser</button>
+  </div>
+
+  <div class="onglets" role="tablist">
+    <button type="button" role="tab" [class.actif]="onglet() === 'en-cours'" [attr.aria-selected]="onglet() === 'en-cours'" (click)="onglet.set('en-cours')">
+      En cours ({{ enCours().length }})
+    </button>
+    <button type="button" role="tab" [class.actif]="onglet() === 'historique'" [attr.aria-selected]="onglet() === 'historique'" (click)="onglet.set('historique')">
+      Historique ({{ historique().length }})
+    </button>
   </div>
 
   @if (erreur()) {
@@ -13,21 +22,41 @@
 
   @if (chargement()) {
     <p class="etat">Chargement de vos commandes…</p>
-  } @else if (enCours().length === 0) {
-    <p class="etat">Aucune commande en cours. <a routerLink="/carte">Découvrir la carte</a></p>
+  } @else if (onglet() === 'en-cours') {
+    @if (enCours().length === 0) {
+      <p class="etat">Aucune commande en cours. <a routerLink="/carte">Découvrir la carte</a></p>
+    } @else {
+      @for (c of enCours(); track c.numero) {
+        <article class="carte">
+          <header>
+            <strong>Commande {{ c.numero }}</strong>
+            <span class="date">{{ c.creeeLe | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <span class="montant">{{ c.total | tnd }}</span>
+          </header>
+          <app-suivi-commande [statut]="c.statut" />
+          <div class="actions">
+            <a [routerLink]="['/mes-commandes', c.numero]" class="btn-clair">Voir le détail</a>
+          </div>
+        </article>
+      }
+    }
   } @else {
-    @for (c of enCours(); track c.numero) {
-      <article class="carte">
-        <header>
-          <strong>Commande {{ c.numero }}</strong>
-          <span class="date">{{ c.creeeLe | date: 'dd/MM/yyyy HH:mm' }}</span>
-          <span class="montant">{{ c.total | tnd }}</span>
-        </header>
-        <app-suivi-commande [statut]="c.statut" />
-        <div class="actions">
-          <a [routerLink]="['/mes-commandes', c.numero]" class="btn-clair">Voir le détail</a>
-        </div>
-      </article>
+    @if (historique().length === 0) {
+      <p class="etat">Votre historique est vide : aucune commande livrée pour le moment.</p>
+    } @else {
+      @for (c of historique(); track c.numero) {
+        <article class="carte">
+          <header>
+            <strong>Commande {{ c.numero }}</strong>
+            <span class="date">{{ c.creeeLe | date: 'dd/MM/yyyy HH:mm' }}</span>
+            <span class="statut">{{ c.libelleStatut }}</span>
+            <span class="montant">{{ c.total | tnd }}</span>
+          </header>
+          <div class="actions">
+            <a [routerLink]="['/mes-commandes', c.numero]" class="btn-clair">Voir le détail</a>
+          </div>
+        </article>
+      }
     }
   }
 </section>
