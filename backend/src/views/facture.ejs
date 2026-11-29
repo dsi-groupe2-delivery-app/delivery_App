@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Facture <%= commande.numero %></title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f5f5f5; color: #222; }
+    .actions { max-width: 800px; margin: 24px auto 0; display: flex; justify-content: space-between; align-items: center; }
+    .actions a { color: #d9480f; font-weight: bold; text-decoration: none; }
+    .actions button { padding: 10px 16px; border: 0; border-radius: 4px; background: #d9480f; color: #fff; font-weight: bold; cursor: pointer; }
+    .facture { max-width: 800px; margin: 16px auto 32px; padding: 32px; background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+    .entete { display: flex; justify-content: space-between; gap: 24px; border-bottom: 2px solid #d9480f; padding-bottom: 16px; }
+    .entete h1 { margin: 0 0 4px; color: #d9480f; }
+    .entete p { margin: 2px 0; }
+    .qr { text-align: center; }
+    .qr img { width: 140px; height: 140px; }
+    .qr p { margin: 4px 0 0; font-size: 11px; color: #666; word-break: break-all; }
+    .blocs { display: flex; gap: 24px; margin: 24px 0; }
+    .bloc { flex: 1; }
+    .bloc h2 { margin: 0 0 8px; font-size: 15px; color: #666; text-transform: uppercase; }
+    .bloc p { margin: 2px 0; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #f5f5f5; }
+    .nombre { text-align: right; white-space: nowrap; }
+    .choix { font-size: 13px; color: #666; }
+    .total td { font-weight: bold; font-size: 17px; border-bottom: 0; }
+    .pied { margin-top: 24px; font-size: 13px; color: #666; text-align: center; }
+    @media print {
+      body { background: #fff; }
+      .actions { display: none; }
+      .facture { margin: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="actions">
+    <a href="/admin/commandes/<%= commande.numero %>">&larr; Retour à la commande</a>
+    <button type="button" onclick="window.print()">Imprimer / Télécharger en PDF</button>
+  </div>
+
+  <div class="facture">
+    <div class="entete">
+      <div>
+        <h1><%= commande.restaurant.nom %></h1>
+        <p><%= commande.restaurant.adresse %></p>
+        <p><strong>Facture de la commande <%= commande.numero %></strong></p>
+        <p>Date de la commande : <%= commande.date %></p>
+        <p>Date de la facture : <%= commande.factureLe %></p>
+      </div>
+      <div class="qr">
+        <img src="<%= commande.qrImage %>" alt="QR code de la commande <%= commande.numero %>">
+        <p>Code : <%= commande.codeQr %></p>
+      </div>
+    </div>
+
+    <div class="blocs">
+      <div class="bloc">
+        <h2>Client</h2>
+        <p><strong><%= commande.client.nom %></strong></p>
+        <% if (commande.client.email) { %><p><%= commande.client.email %></p><% } %>
+        <% if (commande.client.telephone) { %><p>Tél. <%= commande.client.telephone %></p><% } %>
+      </div>
+      <div class="bloc">
+        <h2>Adresse de livraison</h2>
+        <p><%= commande.adresse.uneLigne %></p>
+        <p>Tél. <%= commande.adresse.telephone %></p>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th class="nombre">Quantité</th>
+          <th class="nombre">Prix unitaire</th>
+          <th class="nombre">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% commande.lignes.forEach((ligne) => { %>
+          <tr>
+            <td>
+              <%= ligne.nom %>
+              <% ligne.choix.forEach((groupe) => { %>
+                <div class="choix"><%= groupe.libelle %> : <%= groupe.options.join(", ") %></div>
+              <% }) %>
+            </td>
+            <td class="nombre"><%= ligne.quantite %></td>
+            <td class="nombre"><%= millimesVersTnd(ligne.prixUnitaireMillimes) %> TND</td>
+            <td class="nombre"><%= millimesVersTnd(ligne.totalMillimes) %> TND</td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr class="total">
+          <td colspan="3">Montant total</td>
+          <td class="nombre"><%= millimesVersTnd(commande.totalMillimes) %> TND</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p class="pied">À la réception de votre commande, scannez le QR code pour confirmer la livraison.</p>
+  </div>
+</body>
+</html>

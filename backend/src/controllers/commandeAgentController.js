@@ -31,6 +31,20 @@ exports.detail = async (req, res) => {
   res.render("commande-detail", { commande, message: lireMessage(req), erreur: null, millimesVersTnd });
 };
 
+exports.facture = async (req, res) => {
+  try {
+    const commande = await service.factureCommande(req.params.numero);
+    res.render("facture", { commande, millimesVersTnd });
+  } catch (err) {
+    if (!(err instanceof ErreurMetier)) throw err;
+    if (err.status === 404) return commandeIntrouvable(res);
+    const commande = await service.detailCommande(req.params.numero);
+    return res
+      .status(err.status)
+      .render("commande-detail", { commande, message: null, erreur: err.message, millimesVersTnd });
+  }
+};
+
 // POST /admin/commandes/:numero/validation (bouton « Valider la commande » de la page de détail)
 exports.valider = async (req, res) => {
   try {
