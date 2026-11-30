@@ -1,0 +1,81 @@
+<%- include("partials/haut", { titre: "Suivi des commandes" }) %>
+<link rel="stylesheet" href="/static/commandes.css">
+
+<div class="page-commandes">
+  <div class="pc-entete">
+    <div class="pc-titre-bloc">
+      <span class="pc-icone" aria-hidden="true">&#x1F4CB;</span>
+      <div>
+        <h1>Suivi des commandes</h1>
+        <p class="pc-sous-titre">Supervisez l'état de chaque commande en cours.</p>
+      </div>
+    </div>
+  </div>
+
+  <% if (message) { %>
+    <p class="pc-message" role="status"><%= message %></p>
+  <% } %>
+
+  <div class="pc-carte">
+    <!-- Onglets par statut (US23) -->
+    <div class="pc-onglets" style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+      <% 
+        const onglets = [
+          { id: 'payee', label: 'Payées', n: compteurs.payee },
+          { id: 'en_preparation', label: 'En préparation', n: compteurs.en_preparation },
+          { id: 'prete', label: 'Prêtes', n: compteurs.prete },
+          { id: 'en_livraison', label: 'En livraison', n: compteurs.en_livraison },
+          { id: 'livree', label: 'Livrées', n: compteurs.livree },
+        ];
+        onglets.forEach(function(o) { 
+      %>
+        <a href="/admin/commandes/suivi?statut=<%= o.id %>"
+           class="pc-bouton <%= statut === o.id ? '' : 'pc-secondaire' %> pc-petit"
+           style="<%= statut === o.id ? 'font-weight:bold;' : '' %>">
+          <%= o.label %> (<%= o.n %>)
+        </a>
+      <% }) %>
+    </div>
+
+    <% if (commandes.length === 0) { %>
+      <p class="pc-vide">Aucune commande dans cet état pour le moment.</p>
+    <% } else { %>
+      <div class="pc-tableau-conteneur">
+        <table class="pc-tableau">
+          <thead>
+            <tr>
+              <th>N°</th>
+              <th>Client</th>
+              <th>Total</th>
+              <th>Statut</th>
+              <th>Depuis</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% commandes.forEach(function(c) { %>
+              <tr>
+                <td class="pc-numero"><%= c.numero %></td>
+                <td><%= c.client %></td>
+                <td class="pc-prix"><%= millimesVersTnd(c.totalMillimes) %> TND</td>
+                <td><%= c.libelleStatut %></td>
+                <td>
+                  <% if (c.depuisMinutes != null) { %>
+                    <%= c.depuisMinutes %> min
+                  <% } else { %>
+                    —
+                  <% } %>
+                </td>
+                <td>
+                  <a href="/admin/commandes/<%= encodeURIComponent(c.numero) %>" class="pc-bouton pc-petit pc-secondaire">Détail</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include("partials/bas") %>
