@@ -55,6 +55,63 @@
         Disponible
       </label>
 
+      <!-- US21 : suppléments facultatifs. Chaque ligne = un supplément ; supId garde l'identifiant d'un supplément existant. -->
+      <input type="hidden" name="supForm" value="1">
+      <div class="supplements-bloc">
+        <h3>Suppléments <span class="hint">(facultatif)</span></h3>
+        <% if (erreurs.supplementsGlobal) { %><p class="erreur"><%= erreurs.supplementsGlobal %></p><% } %>
+        <div id="supplements-liste">
+          <% (valeurs.supplements || []).forEach((sup, i) => { %>
+            <div class="sup-ligne">
+              <input type="hidden" name="supId" value="<%= sup.id || '' %>">
+              <div class="sup-champ sup-nom">
+                <label>Nom</label>
+                <input type="text" name="supNom" maxlength="60" value="<%= sup.nom %>" placeholder="Fromage">
+              </div>
+              <div class="sup-champ sup-prix">
+                <label>Prix (TND)</label>
+                <input type="text" name="supPrix" value="<%= sup.prix %>" placeholder="1.500">
+              </div>
+              <div class="sup-champ sup-dispo">
+                <label>État</label>
+                <select name="supDispo">
+                  <option value="oui" <%= sup.disponible !== 'non' ? 'selected' : '' %>>Disponible</option>
+                  <option value="non" <%= sup.disponible === 'non' ? 'selected' : '' %>>Indisponible</option>
+                </select>
+              </div>
+              <button type="button" class="sup-retirer" title="Retirer ce supplément">Retirer</button>
+              <% if (erreurs.supplements && erreurs.supplements[i]) { %>
+                <p class="erreur sup-erreur"><%= erreurs.supplements[i] %></p>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+        <button type="button" id="ajouter-supplement" class="bouton bouton-ajout">+ Ajouter un supplément</button>
+      </div>
+
+      <!-- Modèle d'une ligne vide, copié à chaque clic sur « Ajouter un supplément » -->
+      <template id="modele-supplement">
+        <div class="sup-ligne">
+          <input type="hidden" name="supId" value="">
+          <div class="sup-champ sup-nom">
+            <label>Nom</label>
+            <input type="text" name="supNom" maxlength="60" placeholder="Fromage">
+          </div>
+          <div class="sup-champ sup-prix">
+            <label>Prix (TND)</label>
+            <input type="text" name="supPrix" placeholder="1.500">
+          </div>
+          <div class="sup-champ sup-dispo">
+            <label>État</label>
+            <select name="supDispo">
+              <option value="oui" selected>Disponible</option>
+              <option value="non">Indisponible</option>
+            </select>
+          </div>
+          <button type="button" class="sup-retirer" title="Retirer ce supplément">Retirer</button>
+        </div>
+      </template>
+
       <button type="submit" class="bouton">
         <%= modification ? "Enregistrer les modifications" : "Ajouter le produit" %>
       </button>
@@ -63,7 +120,36 @@
       <% } %>
     </form>
 
+    <style>
+      .supplements-bloc { margin-top: 20px; padding: 12px 16px; border: 1px solid #e5e5e5; border-radius: 8px; background: #fafafa; }
+      .supplements-bloc h3 { margin: 0 0 8px; font-size: 16px; }
+      .sup-ligne { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 8px 0; border-top: 1px solid #eee; }
+      .sup-ligne label { margin: 0 0 4px; font-size: 13px; }
+      .sup-champ { display: flex; flex-direction: column; }
+      .sup-nom { flex: 2 1 160px; }
+      .sup-prix { flex: 1 1 100px; }
+      .sup-dispo { flex: 1 1 130px; }
+      .sup-retirer { padding: 8px 12px; border: 1px solid #c92a2a; border-radius: 4px; background: #fff; color: #c92a2a; cursor: pointer; }
+      .sup-retirer:hover { background: #fff0f0; }
+      .sup-erreur { flex-basis: 100%; margin: 0; }
+      .bouton-ajout { margin-top: 12px; background: #fff; color: #d9480f; border: 1px solid #d9480f; }
+    </style>
     <script>
+      // US21 : ajouter / retirer une ligne de supplément
+      (function () {
+        const liste = document.getElementById("supplements-liste");
+        const modele = document.getElementById("modele-supplement");
+        document.getElementById("ajouter-supplement").addEventListener("click", () => {
+          liste.appendChild(modele.content.cloneNode(true));
+          const champs = liste.querySelectorAll("input[name='supNom']");
+          champs[champs.length - 1].focus();
+        });
+        liste.addEventListener("click", (event) => {
+          const bouton = event.target.closest(".sup-retirer");
+          if (bouton) bouton.closest(".sup-ligne").remove();
+        });
+      })();
+
       // Aperçu de l'image choisie, avant l'envoi
       document.getElementById("image").addEventListener("change", (event) => {
         const fichier = event.target.files[0];
