@@ -47,6 +47,7 @@ async function detailCommande(numero) {
     },
     adresse: { ...c.adresse, uneLigne: adresseEnUneLigne(c.adresse) },
     // Le prix d'une ligne de menu comprend déjà les suppléments des options choisies.
+    // US21 : les suppléments produit sont aussi affichés.
     lignes: c.lignes.map((l) => ({
       type: l.type,
       nom: l.nom,
@@ -54,6 +55,10 @@ async function detailCommande(numero) {
       prixUnitaireMillimes: l.prixUnitaireMillimes,
       totalMillimes: l.totalMillimes,
       choix: (l.choix || []).map((g) => ({ libelle: g.libelle, options: g.options })),
+      supplements: (l.supplements || []).map((s) => ({
+        nom: s.nom,
+        prixMillimes: s.prixMillimes || 0,
+      })),
     })),
     totalMillimes: c.totalMillimes,
   };
@@ -112,4 +117,43 @@ async function factureCommande(numero) {
   return { ...commande, restaurant: RESTAURANT, lien, qrImage: await QRCode.toDataURL(lien) };
 }
 
-module.exports = { listerPayees, detailCommande, validerCommande, factureCommande, NON_FACTURABLES };
+
+// US23 : suivi des commandes (tous statuts, onglets + temps écoulé).
+const STATUTS_SUIVI = ["payee", "en_preparation", "prete", "en_livraison", "livree"];
+
+function minutesDepuis(date) {
+  if (!date) return null;
+  const ms = Date.now() - new Date(date).getTime();
+  return Math.max(0, Math.floor(ms / 60000));
+}
+
+async function listerSuivi(statutFiltre) {
+  const compteurs = await repo.compterParStatut();
+  const statut = STATUTS_SUIVI.includes(statutFiltre) ? statutFiltre : "en_preparation";
+  const commandes = await repo.parStatut(statut, 1); // plus anciennes d'abord (temps d'attente)
+  return {
+    statut,
+    compteurs: {
+      payee: compteurs.payee || 0,
+      en_preparation: compteurs.en_preparation || 0,
+      prete: compteurs.prete || 0,
+      en_livraison: compteurs.en_livraison || 0,
+      livree: compteurs.livree || 0,
+    },
+    commandes: commandes.map((c) => {
+      // Dernière date d'historique pour le statut courant, sinon createdAt / payeeLe
+      const hist = (c.historique || []).filter((h) => h.statut === c.statut);
+      const depuisDate = hist.length ? hist[hist.length - 1].date : (c.payeeLe || c.createdAt);
+      return {
+        numero: c.numero,
+        client: nomClient(c.client),
+        totalMillimes: c.totalMillimes,
+        statut: c.statut,
+        libelleStatut: LIBELLES_STATUT[c.statut] || c.statut,
+        depuisMinutes: minutesDepuis(depuisDate),
+      };
+    }),
+  };
+}
+
+module.exports = { listerPayees, listerSuivi, detailCommande, validerCommande, factureCommande, NON_FACTURABLES };

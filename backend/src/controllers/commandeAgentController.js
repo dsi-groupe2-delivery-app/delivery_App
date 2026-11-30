@@ -1,4 +1,4 @@
-// US16 / US17 : pages EJS du Back-Office pour les commandes payées. Les règles sont dans services/commandeAgentService.js.
+// US16 / US17 / US23 : pages EJS du Back-Office pour les commandes. Les règles sont dans services/commandeAgentService.js.
 const service = require("../services/commandeAgentService");
 const { millimesVersTnd } = require("../utils/prix");
 const { ErreurMetier } = require("../utils/erreurs");
@@ -18,10 +18,20 @@ function commandeIntrouvable(res) {
   });
 }
 
-// GET /admin/commandes?tri=recent|ancien
+// GET /admin/commandes?tri=recent|ancien  (US16 — commandes payées, conservé)
 exports.liste = async (req, res) => {
   const { tri, commandes } = await service.listerPayees(String(req.query.tri || ""));
   res.render("commandes-payees", { commandes, tri, message: lireMessage(req), millimesVersTnd });
+};
+
+// US23 — GET /admin/commandes/suivi?statut=en_preparation
+exports.suivi = async (req, res) => {
+  const data = await service.listerSuivi(String(req.query.statut || "en_preparation"));
+  res.render("commandes-suivi", {
+    ...data,
+    message: lireMessage(req),
+    millimesVersTnd,
+  });
 };
 
 // GET /admin/commandes/:numero
