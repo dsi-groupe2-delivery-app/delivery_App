@@ -48,4 +48,8 @@ const paiementRules = [
     .withMessage("3 chiffres au dos de la carte"),
 ];
 
-module.exports = { validationRules, paiementRules };
+const scanRules = [
+  body("code").isString().trim().notEmpty().withMessage("QR code invalide ou inconnu"),
+];
+
+module.exports = { validationRules, paiementRules, scanRules };

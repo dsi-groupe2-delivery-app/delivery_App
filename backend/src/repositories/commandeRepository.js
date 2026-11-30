@@ -35,4 +35,6 @@ const changerStatutSi = (id, statutAttendu, nouveauStatut, autres = {}) =>
 const ajouterTransaction = (id, transaction) =>
   Commande.findByIdAndUpdate(id, { $push: { transactions: transaction } }, { returnDocument: "after" });
 
-module.exports = { prochainNumeroDuJour, creer, parCle, duClient, listeDuClient, changerStatutSi, ajouterTransaction };
+const parCodeQr = (codeQr) => Commande.findOne({ codeQr: String(codeQr) });
+
+module.exports = { prochainNumeroDuJour, creer, parCle, duClient, listeDuClient, changerStatutSi, ajouterTransaction, parCodeQr };

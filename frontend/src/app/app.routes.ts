@@ -16,6 +16,7 @@ import { PaiementConfirmation } from './pages/paiement-confirmation/paiement-con
 import { EspaceLivreur } from './pages/livreur/livreur';
 import { MesCommandes } from './pages/mes-commandes/mes-commandes';
 import { DetailCommande } from './pages/detail-commande/detail-commande';
+import { Scan } from './pages/scan/scan';
 // Chaque story ajoute ses routes ici. Exemple pour une page réservée au livreur (US05) :
 //   { path: 'livreur', component: ..., canActivate: [authGuard, roleGuard('livreur')] }
 export const routes: Routes = [
@@ -53,6 +54,8 @@ export const routes: Routes = [
   // US22 : suivi des commandes du client (l'onglet « Historique » viendra avec US28).
   { path: 'mes-commandes', component: MesCommandes, canActivate: [authGuard, roleGuard('client')], title: 'Mes commandes' },
   { path: 'mes-commandes/:numero', component: DetailCommande, canActivate: [authGuard, roleGuard('client')], title: 'Détail de la commande' },
+  { path: 'scan', component: Scan, canActivate: [authGuard, roleGuard('client')], title: 'Confirmer la livraison' },
+  { path: 'scan/:code', component: Scan, canActivate: [authGuard, roleGuard('client')], title: 'Confirmer la livraison' },
   { path: '**', redirectTo: '' },
 
 ];

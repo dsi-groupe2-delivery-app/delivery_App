@@ -1,0 +1,33 @@
+<section class="page-commande">
+  @if (commande(); as c) {
+    <div class="carte-statut">
+      <span class="icone-ok" aria-hidden="true">✓</span>
+      <h1>Livraison confirmée</h1>
+      <p>Commande n° <strong>{{ c.numero }}</strong></p>
+      <p>Statut : <span class="pastille payee">{{ c.libelleStatut }}</span></p>
+      <p class="aide">Merci ! Votre commande est bien arrivée.</p>
+      <a [routerLink]="['/mes-commandes', c.numero]" class="btn">Voir ma commande</a>
+    </div>
+  } @else {
+    <div class="carte-statut">
+      <h1>Confirmer la réception</h1>
+      @if (code()) {
+        <p>Vous avez scanné le QR code de votre facture.</p>
+        <p class="aide">Confirmez uniquement si vous avez bien reçu votre commande.</p>
+      } @else {
+        <p>Scannez le QR code de votre facture avec l'appareil photo de votre téléphone, ou saisissez le code imprimé sous le QR code.</p>
+        <label for="code">Code du QR code</label>
+        <input id="code" #champ type="text" [value]="saisie()" (input)="saisie.set(champ.value)" placeholder="ex. 251efce8-2cbe-4ef4-..." />
+      }
+
+      @if (erreur()) {
+        <p class="message-erreur" role="alert">{{ erreur() }}</p>
+      }
+
+      <button type="button" class="btn" [disabled]="envoi()" (click)="confirmer()">
+        {{ envoi() ? 'Confirmation…' : "J'ai reçu ma commande" }}
+      </button>
+      <a routerLink="/mes-commandes" class="btn btn-clair">Retour à mes commandes</a>
+    </div>
+  }
+</section>
