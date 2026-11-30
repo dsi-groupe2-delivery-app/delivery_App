@@ -27,6 +27,10 @@ exports.payer = gerer(async (req, res) => {
   res.json(await commandes.payer(req.user._id, req.params.numero, req.body));
 });
 
+exports.confirmerLivraison = gerer(async (req, res) => {
+  res.json(await commandes.confirmerLivraison(req.user._id, req.body.code));
+});
+
 exports.annuler = gerer(async (req, res) => {
   res.json(await commandes.annuler(req.user._id, req.params.numero));
 });

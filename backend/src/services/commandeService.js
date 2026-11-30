@@ -191,4 +191,23 @@ async function annuler(clientId, numero) {
   return vueCommande(annulee);
 }
 
-module.exports = { validerPanier, lireCommande, listerCommandes, payer, annuler, vueCommande, jourTunis };
+const DEJA_LIVREE = "Cette commande a déjà été confirmée comme livrée";
+
+async function confirmerLivraison(clientId, codeQr) {
+  const commande = await repo.parCodeQr(codeQr);
+  if (!commande) throw new ErreurMetier(404, "QR code invalide ou inconnu");
+  if (String(commande.client) !== String(clientId)) {
+    throw new ErreurMetier(403, "Ce QR code ne correspond à aucune de vos commandes");
+  }
+  if (commande.statut === "livree") throw new ErreurMetier(409, DEJA_LIVREE);
+  if (commande.statut !== "en_livraison") {
+    const libelle = LIBELLES_STATUT[commande.statut] || commande.statut;
+    throw new ErreurMetier(409, `Cette commande n'est pas encore en livraison (statut actuel : ${libelle})`);
+  }
+
+  const livree = await repo.changerStatutSi(commande._id, "en_livraison", "livree");
+  if (!livree) throw new ErreurMetier(409, DEJA_LIVREE);
+  return vueCommande(livree);
+}
+
+module.exports = { validerPanier, lireCommande, listerCommandes, payer, annuler, vueCommande, jourTunis, confirmerLivraison };

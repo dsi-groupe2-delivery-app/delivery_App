@@ -41,6 +41,10 @@ export class CommandeService {
     return firstValueFrom(this.http.post<Commande>(`${API}/${encodeURIComponent(numero)}/paiement`, donnees));
   }
 
+  confirmerLivraison(code: string): Promise<Commande> {
+    return firstValueFrom(this.http.post<Commande>(`${API}/scan`, { code }));
+  }
+
   /** US15 : le client abandonne le paiement, la commande est annulée. */
   annuler(numero: string): Promise<Commande> {
     return firstValueFrom(this.http.post<Commande>(`${API}/${encodeURIComponent(numero)}/annulation`, {}));

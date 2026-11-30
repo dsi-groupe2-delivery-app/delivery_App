@@ -4,7 +4,10 @@
       <h1>Mes commandes</h1>
       <p class="sous-titre">Suivez vos commandes en cours et retrouvez vos commandes passées.</p>
     </div>
-    <button type="button" class="btn-clair" [disabled]="chargement()" (click)="charger()">↻ Actualiser</button>
+    <div class="boutons-entete">
+      <a routerLink="/scan" class="btn-clair">Scanner un QR code</a>
+      <button type="button" class="btn-clair" [disabled]="chargement()" (click)="charger()">↻ Actualiser</button>
+    </div>
   </div>
 
   <div class="onglets" role="tablist">
