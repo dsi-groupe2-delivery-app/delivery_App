@@ -31,6 +31,8 @@ const ligneSchema = new mongoose.Schema(
     totalMillimes: { type: Number, required: true, min: 0 },
     // Choix d'un menu composé : [{ libelle: "Boisson", options: ["Jus d'orange"] }].
     choix: [{ _id: false, libelle: String, options: [String] }],
+    // US21 : suppléments choisis pour un produit (copie figée).
+    supplements: [{ _id: false, nom: String, prixMillimes: Number }],
   },
   { _id: false }
 );

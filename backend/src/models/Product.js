@@ -1,6 +1,17 @@
 const mongoose = require("mongoose");
 
 // US06 T2 : un produit de la carte, rangé dans une catégorie.
+// US21 : chaque produit peut avoir des suppléments facultatifs (nom + prix).
+const supplementSchema = new mongoose.Schema(
+  {
+    nom: { type: String, required: true, trim: true },
+    // Prix du supplément en millimes (0 autorisé).
+    prixMillimes: { type: Number, required: true, min: 0 },
+    disponible: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
 const productSchema = new mongoose.Schema(
   {
     nom: { type: String, required: true, trim: true },
@@ -11,6 +22,8 @@ const productSchema = new mongoose.Schema(
     image: { type: String, default: null },
     categorie: { type: mongoose.Schema.Types.ObjectId, ref: "Category", required: true },
     disponible: { type: Boolean, default: true },
+    // US21 : suppléments facultatifs proposés avec ce produit.
+    supplements: { type: [supplementSchema], default: [] },
   },
   { timestamps: true }
 );

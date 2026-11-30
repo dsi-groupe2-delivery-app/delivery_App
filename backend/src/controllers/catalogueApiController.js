@@ -11,6 +11,11 @@ exports.produits = gerer(async (req, res) => {
   res.json(await catalogue.listerProduits(req.query.categorie));
 });
 
+// US21 : détail d'un produit avec ses suppléments.
+exports.produit = gerer(async (req, res) => {
+  res.json(await catalogue.detailProduit(req.params.id));
+});
+
 exports.menus = gerer(async (req, res) => {
   res.json(await catalogue.listerMenus());
 });

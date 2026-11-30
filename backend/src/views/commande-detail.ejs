@@ -59,6 +59,11 @@
                 <% ligne.choix.forEach((groupe) => { %>
                   <div class="pc-choix"><%= groupe.libelle %> : <%= groupe.options.join(", ") %></div>
                 <% }) %>
+                <% if (ligne.supplements && ligne.supplements.length) { %>
+                  <div class="pc-choix">Suppléments :
+                    <%= ligne.supplements.map(function(s){ return s.nom + " (+" + millimesVersTnd(s.prixMillimes) + " TND)"; }).join(", ") %>
+                  </div>
+                <% } %>
               </td>
               <td><%= ligne.quantite %></td>
               <td class="pc-prix"><%= millimesVersTnd(ligne.prixUnitaireMillimes) %> TND</td>

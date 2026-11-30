@@ -77,14 +77,42 @@ async function preparerMenu(menuId, choix) {
   return prix;
 }
 
-async function preparerProduit(produitId) {
+async function preparerProduit(produitId, supplementIds = []) {
   if (!mongoose.isValidObjectId(produitId)) throw new ErreurMetier(404, "Produit introuvable");
   const produit = await repo.produitParId(produitId);
   if (!produit) throw new ErreurMetier(404, "Produit introuvable");
   if (produit.disponible === false) {
     throw new ErreurMetier(409, `Le produit « ${produit.nom} » est indisponible`);
   }
-  return produit;
+
+  // US21 : valider et résoudre les suppléments sélectionnés.
+  const ids = Array.isArray(supplementIds) ? supplementIds.map(String) : [];
+  const uniques = [...new Set(ids)];
+  const choisis = [];
+  let prixSupplements = 0;
+
+  for (const sid of uniques) {
+    if (!mongoose.isValidObjectId(sid)) {
+      throw new ErreurMetier(400, "Identifiant de supplément invalide");
+    }
+    const sup = (produit.supplements || []).find((s) => String(s._id) === sid);
+    if (!sup) {
+      throw new ErreurMetier(400, "Ce supplément n'est pas proposé pour ce produit");
+    }
+    if (sup.disponible === false) {
+      throw new ErreurMetier(409, `Le supplément « ${sup.nom} » est indisponible`);
+    }
+    choisis.push({
+      supplementId: sup._id,
+      nom: sup.nom,
+      prixMillimes: sup.prixMillimes,
+    });
+    prixSupplements += sup.prixMillimes;
+  }
+
+  // Prix unitaire = prix produit + somme des suppléments.
+  const prixUnitaire = produit.prixMillimes + prixSupplements;
+  return { produit, supplements: choisis, prixUnitaire };
 }
 
 // ---------- Mise en forme du panier (relue et recalculée à chaque consultation) ----------
@@ -97,6 +125,7 @@ function vueLigne(ligne, produitsParId, menusParId) {
   let disponible = true;
   let prix = ligne.prixUnitaireMillimes;
   let choixDetail = [];
+  let supplementsDetail = [];
   let refId;
 
   if (ligne.type === "produit") {
@@ -110,7 +139,29 @@ function vueLigne(ligne, produitsParId, menusParId) {
     } else {
       nom = p.nom;
       image = imageProduit(p.image);
-      prix = p.prixMillimes;
+      // US21 : recalculer le prix de base + suppléments encore disponibles.
+      let prixBase = p.prixMillimes;
+      let prixSup = 0;
+      const supsProduit = p.supplements || [];
+      for (const sc of ligne.supplements || []) {
+        const courant = supsProduit.find((s) => String(s._id) === String(sc.supplementId));
+        if (!courant || courant.disponible === false) {
+          disponible = false;
+          alertes.push({
+            type: "indisponible",
+            message: `Le supplément « ${sc.nom} » est devenu indisponible.`,
+          });
+          supplementsDetail.push({ id: String(sc.supplementId), nom: sc.nom, prix: sc.prixMillimes / 1000 });
+        } else {
+          prixSup += courant.prixMillimes;
+          supplementsDetail.push({
+            id: String(courant._id),
+            nom: courant.nom,
+            prix: courant.prixMillimes / 1000,
+          });
+        }
+      }
+      prix = prixBase + prixSup;
       if (p.disponible === false) {
         disponible = false;
         alertes.push({ type: "indisponible", message: `« ${p.nom} » est devenu indisponible.` });
@@ -178,6 +229,8 @@ function vueLigne(ligne, produitsParId, menusParId) {
     quantite: ligne.quantite,
     choix: choixDetail,
     choixIds,
+    // US21
+    supplements: supplementsDetail,
     prixUnitaire: prix / 1000,
     totalLigne: (prix * ligne.quantite) / 1000,
     disponible,
@@ -223,19 +276,42 @@ async function lirePanier(clientId) {
   return vuePanier(await repo.trouverParClient(clientId));
 }
 
-// POST /api/panier/lignes : { type: "produit", produitId, quantite? }
+// Signature des suppléments d'une ligne produit (ordre ignoré) pour détecter les doublons.
+function signatureSupplements(supplements = []) {
+  return JSON.stringify(
+    (supplements || [])
+      .map((s) => String(s.supplementId || s))
+      .sort()
+  );
+}
+
+// POST /api/panier/lignes : { type: "produit", produitId, quantite?, supplements?: [id] }
 //                        ou { type: "menu", menuId, choix: { groupeId: [produitId] }, quantite? }
-async function ajouterLigne(clientId, { type, produitId, menuId, choix = {}, quantite = 1 }) {
+async function ajouterLigne(clientId, { type, produitId, menuId, choix = {}, quantite = 1, supplements = [] }) {
   let prix;
   let existante;
+  let supplementsChoisis = [];
   const panier = await repo.trouverOuCreer(clientId);
 
   if (type === "produit") {
-    const produit = await preparerProduit(produitId);
-    prix = produit.prixMillimes;
-    existante = panier.lignes.find((l) => l.type === "produit" && String(l.produit) === String(produit._id));
+    const prep = await preparerProduit(produitId, supplements);
+    prix = prep.prixUnitaire;
+    supplementsChoisis = prep.supplements;
+    const sig = signatureSupplements(supplementsChoisis);
+    existante = panier.lignes.find(
+      (l) =>
+        l.type === "produit" &&
+        String(l.produit) === String(prep.produit._id) &&
+        signatureSupplements(l.supplements) === sig
+    );
     if (!existante) {
-      panier.lignes.push({ type, produit: produit._id, quantite, prixUnitaireMillimes: prix });
+      panier.lignes.push({
+        type,
+        produit: prep.produit._id,
+        quantite,
+        supplements: supplementsChoisis,
+        prixUnitaireMillimes: prix,
+      });
     }
   } else {
     prix = await preparerMenu(menuId, choix);
@@ -259,6 +335,7 @@ async function ajouterLigne(clientId, { type, produitId, menuId, choix = {}, qua
     }
     existante.quantite = total;
     existante.prixUnitaireMillimes = prix;
+    if (type === "produit") existante.supplements = supplementsChoisis;
   }
 
   await panier.save();
@@ -268,8 +345,14 @@ async function ajouterLigne(clientId, { type, produitId, menuId, choix = {}, qua
 // Prix actuel d'une ligne, ou null si elle n'est plus commandable.
 async function prixCourant(ligne) {
   if (ligne.type === "produit") {
-    const p = await repo.produitParId(ligne.produit);
-    return p && p.disponible !== false ? p.prixMillimes : null;
+    try {
+      const ids = (ligne.supplements || []).map((s) => String(s.supplementId));
+      const prep = await preparerProduit(ligne.produit, ids);
+      return prep.prixUnitaire;
+    } catch (err) {
+      if (err instanceof ErreurMetier) return null;
+      throw err;
+    }
   }
   try {
     return await preparerMenu(ligne.menu, tableauVersChoix(ligne.choix));
@@ -279,8 +362,8 @@ async function prixCourant(ligne) {
   }
 }
 
-// PATCH /api/panier/lignes/:id : { quantite?, choix? }. quantite 0 = supprimer la ligne.
-async function modifierLigne(clientId, ligneId, { quantite, choix }) {
+// PATCH /api/panier/lignes/:id : { quantite?, choix?, supplements? }. quantite 0 = supprimer la ligne.
+async function modifierLigne(clientId, ligneId, { quantite, choix, supplements }) {
   if (!mongoose.isValidObjectId(ligneId)) throw new ErreurMetier(404, "Ligne introuvable");
   const panier = await repo.trouverOuCreer(clientId);
   // Cherche uniquement dans le panier du client connecté : on ne peut pas toucher à celui d'un autre.
@@ -297,7 +380,15 @@ async function modifierLigne(clientId, ligneId, { quantite, choix }) {
       // Mêmes règles min/max qu'à l'ajout.
       ligne.prixUnitaireMillimes = await preparerMenu(ligne.menu, choix);
       ligne.choix = choixVersTableau(choix);
-        } else {
+    } else if (supplements !== undefined) {
+      if (ligne.type !== "produit") {
+        throw new ErreurMetier(400, "Seuls les produits ont des suppléments à modifier");
+      }
+      // US21 : recalculer avec les nouveaux suppléments.
+      const prep = await preparerProduit(ligne.produit, supplements);
+      ligne.supplements = prep.supplements;
+      ligne.prixUnitaireMillimes = prep.prixUnitaire;
+    } else {
       // Le client a vu la ligne : on enregistre le prix actuel (efface l'alerte « prix modifié »).
       const prix = await prixCourant(ligne);
       // Article indisponible : on ne change plus sa quantité, on peut seulement le supprimer.

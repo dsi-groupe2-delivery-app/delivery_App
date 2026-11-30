@@ -34,7 +34,7 @@
             <article class="carte-produit" [class.indisponible]="!p.disponible">
               <img [src]="catalogue.imageUrl(p.image)" [alt]="p.nom" loading="lazy" />
               <div class="corps">
-                <h3>{{ p.nom }}</h3>
+                <h3><a [routerLink]="['/produits', p._id]">{{ p.nom }}</a></h3>
                 @if (p.description) {
                   <p class="description">{{ p.description }}</p>
                 }

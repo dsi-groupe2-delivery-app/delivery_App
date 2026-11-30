@@ -17,6 +17,7 @@ import { EspaceLivreur } from './pages/livreur/livreur';
 import { MesCommandes } from './pages/mes-commandes/mes-commandes';
 import { DetailCommande } from './pages/detail-commande/detail-commande';
 import { Scan } from './pages/scan/scan';
+import { ProduitDetailPage } from './pages/produit-detail/produit-detail';
 // Chaque story ajoute ses routes ici. Exemple pour une page réservée au livreur (US05) :
 //   { path: 'livreur', component: ..., canActivate: [authGuard, roleGuard('livreur')] }
 export const routes: Routes = [
@@ -31,6 +32,7 @@ export const routes: Routes = [
   },
     // US10 : carte et menus composés, publics (sans connexion).
     { path: 'carte', component: Carte, title: 'Carte' },
+    { path: 'produits/:id', component: ProduitDetailPage, title: 'Produit' }, // US21
     { path: 'menus-composes', component: MenusComposes, title: 'Menus composés' },
     { path: 'menus-composes/:id', component: MenuComposeDetail, title: 'Menu composé' },
       // US11 : panier réservé au client connecté.
