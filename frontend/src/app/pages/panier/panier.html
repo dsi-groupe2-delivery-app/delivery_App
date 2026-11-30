@@ -25,6 +25,13 @@
               @for (g of l.choix; track g.groupeId) {
                 <p class="choix"><strong>{{ g.libelle }} :</strong> {{ nomsOptions(g) }}</p>
               }
+              @if (l.supplements?.length) {
+                <p class="choix"><strong>Suppléments :</strong>
+                  @for (s of l.supplements; track s.id; let last = $last) {
+                    {{ s.nom }} (+{{ s.prix | tnd }}){{ last ? '' : ', ' }}
+                  }
+                </p>
+              }
               @for (a of l.alertes; track a.message) {
                 <p class="alerte" [class.prix]="a.type === 'prix_modifie'" role="alert">{{ a.message }}</p>
               }

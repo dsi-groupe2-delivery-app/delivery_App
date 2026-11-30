@@ -13,6 +13,16 @@ const choixSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// US21 : supplément sélectionné pour une ligne produit (copie figée au moment de l'ajout).
+const supplementChoisiSchema = new mongoose.Schema(
+  {
+    supplementId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    nom: { type: String, required: true },
+    prixMillimes: { type: Number, required: true, min: 0 },
+  },
+  { _id: false }
+);
+
 const ligneSchema = new mongoose.Schema({
   type: { type: String, enum: ["produit", "menu"], required: true },
   produit: { type: mongoose.Schema.Types.ObjectId, ref: "Product" },
@@ -25,8 +35,11 @@ const ligneSchema = new mongoose.Schema({
     validate: { validator: Number.isInteger, message: "La quantité doit être un entier" },
   },
   choix: [choixSchema],
+  // US21 : suppléments choisis pour un produit (vide pour les menus).
+  supplements: { type: [supplementChoisiSchema], default: [] },
   // Prix unitaire (en millimes) vu par le client à son dernier ajout ou modification.
   // Sert à signaler « le prix a changé » quand l'agent modifie un prix (US12).
+  // Pour un produit : prix de base + somme des suppléments sélectionnés.
   prixUnitaireMillimes: { type: Number, required: true, min: 0 },
 });
 

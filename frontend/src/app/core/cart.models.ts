@@ -18,6 +18,8 @@ export interface LignePanier {
   choix: { groupeId: string; libelle: string; options: { produitId: string; nom: string }[] }[];
   /** Les mêmes choix, au format attendu par l'API pour une modification. */
   choixIds: Choix;
+  /** US21 : suppléments choisis pour un produit. */
+  supplements: { id: string; nom: string; prix: number }[];
   prixUnitaire: number;
   totalLigne: number;
   disponible: boolean;

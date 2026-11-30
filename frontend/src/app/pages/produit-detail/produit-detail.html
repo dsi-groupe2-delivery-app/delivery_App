@@ -1,0 +1,80 @@
+@if (chargement()) {
+  <p class="etat">Chargement…</p>
+} @else if (erreur()) {
+  <p class="erreur">{{ erreur() }}</p>
+  <a routerLink="/carte">← Retour à la carte</a>
+} @else if (produit(); as p) {
+  <div class="produit-detail">
+    <a routerLink="/carte" class="retour">← Retour à la carte</a>
+
+    <div class="contenu">
+      <div class="image-bloc">
+        <img [src]="catalogue.imageUrl(p.image)" [alt]="p.nom" />
+      </div>
+
+      <div class="infos">
+        <h1>{{ p.nom }}</h1>
+<p class="prix-base">{{ p.prix | tnd }}</p>
+        @if (p.description) {
+          <p class="description">{{ p.description }}</p>
+        }
+
+        @if (p.supplements.length) {
+          <section class="supplements">
+            <h2>Suppléments (facultatif)</h2>
+            <ul>
+              @for (s of p.supplements; track s._id) {
+                <li [class.indispo]="!s.disponible">
+                  <label>
+                    <input
+                      type="checkbox"
+                      [checked]="estCoche(s._id)"
+                      [disabled]="!s.disponible || enCours()"
+                      (change)="toggle(s)"
+                    />
+                    <span>{{ s.nom }}</span>
+                    <span class="sup-prix">+ {{ s.prix | tnd }}</span>
+                  </label>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <div class="quantite-bloc">
+          <label for="qte">Quantité</label>
+          <input
+            id="qte"
+            type="number"
+            min="1"
+            max="20"
+            [(ngModel)]="quantite"
+            [disabled]="enCours()"
+          />
+        </div>
+
+        <p class="total">Total : <strong>{{ total() | tnd }}</strong></p>
+
+        @if (message()) {
+          <p class="succes" role="status">{{ message() }}</p>
+        }
+        @if (erreurAjout()) {
+          <p class="erreur">{{ erreurAjout() }}</p>
+        }
+
+        @if (peutCommander()) {
+          <button
+            type="button"
+            class="btn-ajouter"
+            [disabled]="!p.disponible || enCours()"
+            (click)="ajouter()"
+          >
+            {{ enCours() ? 'Ajout…' : 'Ajouter au panier' }}
+          </button>
+        } @else {
+          <p class="hint">Connectez-vous en tant que client pour commander.</p>
+        }
+      </div>
+    </div>
+  </div>
+}

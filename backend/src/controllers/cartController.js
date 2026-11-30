@@ -12,8 +12,8 @@ exports.ajouter = gerer(async (req, res) => {
 });
 
 exports.modifier = gerer(async (req, res) => {
-  const { quantite, choix } = req.body;
-  res.json(await panier.modifierLigne(req.user._id, req.params.id, { quantite, choix }));
+  const { quantite, choix, supplements } = req.body;
+  res.json(await panier.modifierLigne(req.user._id, req.params.id, { quantite, choix, supplements }));
 });
 
 exports.supprimer = gerer(async (req, res) => {

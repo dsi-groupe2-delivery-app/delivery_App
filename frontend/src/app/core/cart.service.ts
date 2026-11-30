@@ -40,16 +40,22 @@ export class CartService {
     }
   }
 
-  ajouterProduit(produitId: string, quantite = 1) {
-    return this.envoyer(this.http.post<Panier>(`${API}/lignes`, { type: 'produit', produitId, quantite }));
+  /** US21 : supplements = liste d'identifiants de suppléments choisis. */
+  ajouterProduit(produitId: string, quantite = 1, supplements: string[] = []) {
+    return this.envoyer(
+      this.http.post<Panier>(`${API}/lignes`, { type: 'produit', produitId, quantite, supplements }),
+    );
   }
 
   ajouterMenu(menuId: string, choix: Choix, quantite = 1) {
     return this.envoyer(this.http.post<Panier>(`${API}/lignes`, { type: 'menu', menuId, choix, quantite }));
   }
 
-  /** quantite 0 supprime la ligne. */
-  modifierLigne(ligneId: string, changements: { quantite?: number; choix?: Choix }) {
+  /** quantite 0 supprime la ligne. supplements pour US21. */
+  modifierLigne(
+    ligneId: string,
+    changements: { quantite?: number; choix?: Choix; supplements?: string[] },
+  ) {
     return this.envoyer(this.http.patch<Panier>(`${API}/lignes/${ligneId}`, changements));
   }
 

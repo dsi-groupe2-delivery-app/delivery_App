@@ -21,6 +21,19 @@ const versProduit = (p) => ({
   categorie: p.categorie,
 });
 
+// US21 : détail d'un produit avec ses suppléments (pour la page de personnalisation).
+const versProduitDetail = (p) => ({
+  ...versProduit(p),
+  supplements: (p.supplements || [])
+    .filter((s) => s.disponible !== false)
+    .map((s) => ({
+      _id: s._id,
+      nom: s.nom,
+      prix: s.prixMillimes / 1000, // TND
+      disponible: s.disponible !== false,
+    })),
+});
+
 // GET /api/categories : triées par ordre ; une catégorie sans produit n'est pas affichée.
 async function listerCategories() {
   const ids = await repo.idsCategoriesAvecProduits();
@@ -52,6 +65,14 @@ async function listerMenus() {
       raison: statut.raison,
     };
   });
+}
+
+// GET /api/produits/:id — US21
+async function detailProduit(id) {
+  if (!mongoose.isValidObjectId(id)) throw new ErreurMetier(404, "Produit introuvable");
+  const produit = await repo.produitParId(id);
+  if (!produit) throw new ErreurMetier(404, "Produit introuvable");
+  return versProduitDetail(produit);
 }
 
 // GET /api/menus-composes/:id : groupes (règle min/max) et options avec leur supplément.
@@ -91,4 +112,12 @@ async function detailMenu(id) {
   };
 }
 
-module.exports = { listerCategories, listerProduits, listerMenus, detailMenu, imageProduit, imageMenu };
+module.exports = {
+  listerCategories,
+  listerProduits,
+  detailProduit,
+  listerMenus,
+  detailMenu,
+  imageProduit,
+  imageMenu,
+};

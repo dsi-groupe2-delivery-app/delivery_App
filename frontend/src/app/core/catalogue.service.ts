@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Categorie, MenuDetail, MenuResume, Produit } from './catalogue.models';
+import { Categorie, MenuDetail, MenuResume, Produit, ProduitDetail } from './catalogue.models';
 
 const API = `${environment.apiUrl}/api`;
 
@@ -18,6 +18,11 @@ export class CatalogueService {
   produits(categorieId?: string) {
     const params = categorieId ? new HttpParams().set('categorie', categorieId) : undefined;
     return firstValueFrom(this.http.get<Produit[]>(`${API}/produits`, { params }));
+  }
+
+  /** US21 : détail d'un produit avec ses suppléments. */
+  produit(id: string) {
+    return firstValueFrom(this.http.get<ProduitDetail>(`${API}/produits/${id}`));
   }
 
   menus() {

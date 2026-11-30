@@ -28,6 +28,10 @@ function vueCommande(c) {
       prixUnitaire: l.prixUnitaireMillimes / 1000,
       totalLigne: l.totalMillimes / 1000,
       choix: l.choix.map((ch) => ({ libelle: ch.libelle, options: ch.options })),
+      supplements: (l.supplements || []).map((s) => ({
+        nom: s.nom,
+        prix: (s.prixMillimes || 0) / 1000,
+      })),
     })),
     nombreArticles: c.lignes.reduce((n, l) => n + l.quantite, 0),
     adresse: c.adresse,
@@ -81,6 +85,11 @@ async function validerPanier(clientId, cle) {
     prixUnitaireMillimes: enMillimes(l.prixUnitaire),
     totalMillimes: enMillimes(l.totalLigne),
     choix: l.choix.map((g) => ({ libelle: g.libelle, options: g.options.map((o) => o.nom) })),
+    // US21 : copie figée des suppléments sélectionnés
+    supplements: (l.supplements || []).map((s) => ({
+      nom: s.nom,
+      prixMillimes: enMillimes(s.prix),
+    })),
   }));
   const { _id, enregistree, ...adresse } = vue.adresse;
 

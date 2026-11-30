@@ -1,9 +1,33 @@
 // Règles métier des produits.
 const fs = require("fs");
+const mongoose = require("mongoose");
 const path = require("path");
 const repo = require("../repositories/produitRepository");
 const { UPLOADS_DIR } = require("../config/upload");
 const { tndVersMillimes, millimesVersTnd } = require("../utils/prix");
+
+const MAX_SUPPLEMENTS = 20;
+
+// US21 : met en forme les lignes « suppléments » reçues du formulaire.
+// Les champs répétés (supId, supNom, supPrix, supDispo) arrivent en tableau (ou en simple texte s'il n'y a qu'une ligne).
+function lignesSupplements(body = {}) {
+  const liste = (valeur) => (valeur === undefined ? [] : [].concat(valeur)).map((v) => String(v ?? ""));
+  const ids = liste(body.supId);
+  const noms = liste(body.supNom);
+  const prix = liste(body.supPrix);
+  const dispos = liste(body.supDispo);
+  const lignes = [];
+  for (let i = 0; i < noms.length; i++) {
+    lignes.push({
+      id: (ids[i] || "").trim(),
+      nom: noms[i].trim(),
+      prix: (prix[i] || "").trim(),
+      disponible: dispos[i] === "non" ? "non" : "oui",
+    });
+  }
+  // Une ligne entièrement vide est ignorée (bouton cliqué par erreur).
+  return lignes.filter((l) => l.nom || l.prix);
+}
 
 // Vérifie le formulaire produit 
 async function validerProduit(body = {}, erreurUpload) {
@@ -28,14 +52,40 @@ async function validerProduit(body = {}, erreurUpload) {
     erreurs.categorie = "Choisissez une catégorie existante";
   }
 
+  // US21 : suppléments facultatifs (nom obligatoire, prix >= 0, nom unique dans le produit).
+  const lignes = lignesSupplements(body);
+  const erreursSup = {};
+  const supplements = [];
+  const dejaVus = new Set();
+  if (lignes.length > MAX_SUPPLEMENTS) {
+    erreurs.supplementsGlobal = `Maximum ${MAX_SUPPLEMENTS} suppléments par produit`;
+  }
+  lignes.forEach((l, i) => {
+    const prixSup = tndVersMillimes(l.prix);
+    if (!l.nom) erreursSup[i] = "Le nom du supplément est obligatoire";
+    else if (l.nom.length > 60) erreursSup[i] = "Le nom du supplément est trop long (60 caractères maximum)";
+    else if (dejaVus.has(l.nom.toLowerCase())) erreursSup[i] = `Le supplément « ${l.nom} » est en double`;
+    else if (prixSup === null) erreursSup[i] = "Prix invalide (0 ou plus, 3 décimales maximum, ex. 1.500)";
+    else {
+      dejaVus.add(l.nom.toLowerCase());
+      const sup = { nom: l.nom, prixMillimes: prixSup, disponible: l.disponible !== "non" };
+      // On garde l'identifiant d'un supplément existant : les paniers y font référence.
+      if (l.id && mongoose.isValidObjectId(l.id)) sup._id = l.id;
+      supplements.push(sup);
+    }
+  });
+  if (Object.keys(erreursSup).length) erreurs.supplements = erreursSup;
+
   const donnees = {
     nom,
     description: String(body.description || "").trim(),
     prixMillimes,
     categorie: body.categorie,
     disponible: body.disponible === "on",
+    // Le formulaire envoie supForm=1 : sans ce signal, les suppléments existants restent intacts.
+    supplements: body.supForm === "1" ? supplements : undefined,
   };
-  return { erreurs, donnees };
+  return { erreurs, donnees, lignes };
 }
 
 // Supprime une image du dossier uploads.
@@ -76,6 +126,12 @@ async function valeursProduit(id) {
   return {
     produit: { _id: produit._id, image: produit.image },
     valeurs: {
+      supplements: (produit.supplements || []).map((sup) => ({
+        id: String(sup._id),
+        nom: sup.nom,
+        prix: millimesVersTnd(sup.prixMillimes),
+        disponible: sup.disponible === false ? "non" : "oui",
+      })),
       nom: produit.nom,
       description: produit.description,
       prix: millimesVersTnd(produit.prixMillimes),
@@ -93,6 +149,7 @@ async function modifierProduit(id, donnees, nouvelleImage) {
     categorie: donnees.categorie,
     disponible: donnees.disponible,
   };
+  if (donnees.supplements) champs.supplements = donnees.supplements;
   // Sans nouvelle image, on ne touche pas au champ image : l'image actuelle est gardée.
   if (nouvelleImage) champs.image = nouvelleImage;
 
@@ -102,6 +159,7 @@ async function modifierProduit(id, donnees, nouvelleImage) {
 }
 
 module.exports = {
+  lignesSupplements,
   validerProduit,
   supprimerImage,
   listerProduits,

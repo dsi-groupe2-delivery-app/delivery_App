@@ -96,12 +96,12 @@ function recevoirImage(req, res) {
 async function creerProduit(req, res) {
   const erreurUpload = await recevoirImage(req, res);
   const body = req.body || {};
-  const { erreurs, donnees } = await produitService.validerProduit(body, erreurUpload);
+  const { erreurs, donnees, lignes } = await produitService.validerProduit(body, erreurUpload);
 
   if (Object.keys(erreurs).length) {
     // Rien n'est créé : on supprime l'image déjà reçue.
     if (req.file) await produitService.supprimerImage(req.file.filename);
-    return afficherFormulaireProduit(req, res, erreurs, body);
+    return afficherFormulaireProduit(req, res, erreurs, { ...body, supplements: lignes });
   }
 
   await Product.create({
@@ -110,6 +110,7 @@ async function creerProduit(req, res) {
     prixMillimes: donnees.prixMillimes,
     categorie: donnees.categorie,
     disponible: donnees.disponible,
+    supplements: donnees.supplements || [], // US21
     image: req.file ? req.file.filename : null,
   });
 
@@ -159,12 +160,12 @@ async function enregistrerModificationProduit(req, res) {
   }
 
   const body = req.body || {};
-  const { erreurs, donnees } = await produitService.validerProduit(body, erreurUpload);
+  const { erreurs, donnees, lignes } = await produitService.validerProduit(body, erreurUpload);
 
   if (Object.keys(erreurs).length) {
     // Rien n'est modifié : on supprime l'image reçue et on réaffiche le formulaire.
     await produitService.supprimerImage(nouvelleImage);
-    return afficherFormulaireProduit(req, res, erreurs, body, resultat.produit);
+    return afficherFormulaireProduit(req, res, erreurs, { ...body, supplements: lignes }, resultat.produit);
   }
 
   await produitService.modifierProduit(req.params.id, donnees, nouvelleImage);

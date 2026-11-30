@@ -22,5 +22,7 @@ const POPULATE_OPTIONS = { path: "groupes.options.produit", select: "nom disponi
 const menus = () => MenuCompose.find().sort({ nom: 1 }).populate(POPULATE_OPTIONS).lean();
 
 const menuParId = (id) => MenuCompose.findById(id).populate(POPULATE_OPTIONS).lean();
+// US21
+const produitParId = (id) => Product.findById(id).lean();
 
-module.exports = { idsCategoriesAvecProduits, categories, produits, menus, menuParId };
+module.exports = { idsCategoriesAvecProduits, categories, produits, menus, menuParId, produitParId };
